@@ -44,6 +44,8 @@ const useChat = (documentId?: string, editorText?: string) => {
         role: m.role,
         content: m.content,
         createdAt: m.createdAt,
+        type: m.type,
+        data: m.data,
       })) as unknown as Json;
 
       if (chatStore.hasCurrentChat) {

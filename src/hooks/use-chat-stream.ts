@@ -217,7 +217,11 @@ export function useChatStream(
       };
 
       // Append only user; assistant will appear on first token
-      setMessages((prev) => [...prev, userMessage]);
+      setMessages((prev) => {
+        const next = [...prev, userMessage];
+        messagesRef.current = next;
+        return next;
+      });
       setIsLoading(true);
       setIsThinking(true);
       hasStartedRef.current = false;
@@ -226,7 +230,7 @@ export function useChatStream(
       abortRef.current = controller;
 
       try {
-        const current = [...messages, userMessage];
+        const current = messagesRef.current;
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -285,6 +289,7 @@ export function useChatStream(
                         createdAt: new Date().toISOString(),
                       });
                     }
+                    messagesRef.current = updated;
                     return updated;
                   });
                 }
@@ -320,6 +325,7 @@ export function useChatStream(
                           createdAt: new Date().toISOString(),
                         });
                       }
+                      messagesRef.current = updated;
                       return updated;
                     });
                   }
@@ -360,6 +366,7 @@ export function useChatStream(
                       createdAt: new Date().toISOString(),
                     });
                   }
+                  messagesRef.current = updated;
                   return updated;
                 });
               }
@@ -434,7 +441,6 @@ export function useChatStream(
       buildMessagesPayload,
       endpoint,
       isLoading,
-      messages,
       onFinishStreaming,
       options.content,
       options.selectedText,

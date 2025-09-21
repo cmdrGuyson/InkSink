@@ -175,7 +175,7 @@ export const ChatInput = ({
             <button
               type="button"
               onClick={onClearSelectedText}
-              className="shrink-0 inline-flex items-center justify-center h-6 w-6 rounded-md hover:bg-muted transition-colors"
+              className="shrink-0 inline-flex items-center justify-center h-6 w-6 rounded-md hover:bg-muted transition-colors cursor-pointer"
               aria-label="Clear selected text"
             >
               <X className="h-3.5 w-3.5" />
