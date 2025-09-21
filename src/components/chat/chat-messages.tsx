@@ -12,16 +12,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { formatDateTime } from "@/lib/utils";
+import type { ChatMessage } from "@/hooks/use-chat-stream";
 
 // Types
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-  createdAt: string;
-}
-
 interface ChatMessagesProps {
-  messages: Message[];
+  messages: ChatMessage[];
   isThinking: boolean;
   loading: boolean;
   error?: string | null;
@@ -47,9 +42,14 @@ const ErrorDisplay = ({ error }: { error: string }) => (
 );
 
 // User Message Component
-const UserMessage = ({ message }: { message: Message }) => (
+const UserMessage = ({ message }: { message: ChatMessage }) => (
   <div className="flex justify-end">
     <div className="max-w-[80%] rounded-lg px-4 py-2 bg-primary text-primary-foreground group">
+      {message.data?.selection && (
+        <div className="mb-1 rounded-md border border-primary-foreground/20 bg-primary-foreground/10 px-2 py-1 text-[11px] text-primary-foreground">
+          {message.data.selection}
+        </div>
+      )}
       <p className="text-sm whitespace-pre-wrap">{message.content}</p>
       <div className="flex items-center justify-between mt-1">
         <p className="text-xs text-primary-foreground/70">
@@ -70,7 +70,7 @@ const AssistantMessage = ({
   onCopyMessage,
   showCopyAlways,
 }: {
-  message: Message;
+  message: ChatMessage;
   messageId: number;
   isThinking: boolean;
   isLastMessage: boolean;

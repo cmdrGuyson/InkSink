@@ -9,10 +9,15 @@ export interface ChatMessage {
   role: ChatRole;
   content: string;
   createdAt: string;
+  type?: "refine";
+  data?: {
+    selection?: string;
+  };
 }
 
 interface UseChatStreamOptions {
   content?: string;
+  selectedText?: string;
   endpoint?: string;
   initialMessages?: ChatMessage[];
   onFinishStreaming?: (finalMessages: ChatMessage[]) => void;
@@ -205,7 +210,12 @@ export function useChatStream(
         role: "user",
         content: message,
         createdAt: new Date().toISOString(),
+        type: options.selectedText ? "refine" : undefined,
+        data: options.selectedText
+          ? { selection: options.selectedText }
+          : undefined,
       };
+
       // Append only user; assistant will appear on first token
       setMessages((prev) => [...prev, userMessage]);
       setIsLoading(true);
@@ -223,6 +233,7 @@ export function useChatStream(
           body: JSON.stringify({
             messages: buildMessagesPayload(current),
             content: options.content,
+            selectedText: options.selectedText,
           }),
           signal: controller.signal,
         });
@@ -426,6 +437,7 @@ export function useChatStream(
       messages,
       onFinishStreaming,
       options.content,
+      options.selectedText,
     ]
   );
 

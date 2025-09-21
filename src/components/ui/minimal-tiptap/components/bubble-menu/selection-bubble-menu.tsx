@@ -4,6 +4,11 @@ import type { Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { ToolbarButton } from "../toolbar-button";
 import { Wand2 } from "lucide-react";
+import {
+  ChatActionEvent,
+  ChatActionEventPayload,
+} from "@/types/event-payload.types";
+import Logger from "@/lib/logger";
 
 interface SelectionBubbleMenuProps {
   editor: Editor;
@@ -44,10 +49,20 @@ export const SelectionBubbleMenu: React.FC<SelectionBubbleMenuProps> = ({
       if (!text) return;
 
       try {
-        const event = new CustomEvent("refine-in-chat", { detail: { text } });
+        const data: ChatActionEventPayload = {
+          payload: {
+            type: "selection",
+            selection: text,
+          },
+        };
+
+        const event = new CustomEvent(ChatActionEvent.REFINE_IN_CHAT, {
+          detail: data,
+        });
+
         window.dispatchEvent(event);
-      } catch {
-        // no-op
+      } catch (error) {
+        Logger.error("Handle refine in chat error", error);
       }
     },
     [selectedText]
@@ -61,12 +76,12 @@ export const SelectionBubbleMenu: React.FC<SelectionBubbleMenuProps> = ({
         placement: "top",
       }}
     >
-      <div className="bg-background flex items-center overflow-hidden rounded-md shadow-sm">
+      <div className="bg-popover/95 backdrop-blur-sm border border-border flex items-center overflow-hidden rounded-full shadow-md">
         <ToolbarButton
           tooltip="Refine selected content in chat"
           onClick={handleRefineInChat}
           size="sm"
-          className="p-2 !min-w-0 h-8 rounded-md shadow-sm cursor-pointer"
+          className="px-4 !min-w-0 h-8 rounded-full shadow-sm cursor-pointer bg-accent text-accent-foreground hover:bg-accent/90"
         >
           <Wand2 className="h-4 w-4 mr-1" />
           Refine

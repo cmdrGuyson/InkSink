@@ -15,6 +15,11 @@ import {
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { MessageSquare } from "lucide-react";
+import {
+  ChatActionEvent,
+  ChatActionEventPayload,
+} from "@/types/event-payload.types";
+import useChat from "@/hooks/use-chat";
 
 interface WorkspaceProps {
   documentId?: string;
@@ -26,6 +31,8 @@ export const Workspace = ({ documentId }: WorkspaceProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const chatApi = useChat(documentId, undefined);
 
   // Get document editing data
   const {
@@ -107,6 +114,27 @@ export const Workspace = ({ documentId }: WorkspaceProps) => {
     };
   }, [isDragging]);
 
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<ChatActionEventPayload>;
+      const selection = custom.detail.payload.selection;
+      if (!selection) return;
+
+      chatApi.setSelectedText(selection);
+      if (isMobile) setIsDrawerOpen(true);
+    };
+
+    window.addEventListener(
+      ChatActionEvent.REFINE_IN_CHAT,
+      handler as EventListener
+    );
+    return () =>
+      window.removeEventListener(
+        ChatActionEvent.REFINE_IN_CHAT,
+        handler as EventListener
+      );
+  }, [isMobile, chatApi]);
+
   return (
     <div
       ref={containerRef}
@@ -146,7 +174,7 @@ export const Workspace = ({ documentId }: WorkspaceProps) => {
         className="hidden md:block h-full overflow-auto"
         style={{ width: `${100 - leftWidth}%` }}
       >
-        <RightPanel documentId={documentId} editor={editor} />
+        <RightPanel documentId={documentId} editor={editor} chatApi={chatApi} />
       </div>
 
       {/* Mobile: Drawer trigger button and Drawer with Chat */}
@@ -174,7 +202,12 @@ export const Workspace = ({ documentId }: WorkspaceProps) => {
               <DrawerTitle>Chat</DrawerTitle>
             </DrawerHeader>
             <div className="flex-1 overflow-hidden">
-              <RightPanel documentId={documentId} editor={editor} isInDrawer />
+              <RightPanel
+                documentId={documentId}
+                editor={editor}
+                isInDrawer
+                chatApi={chatApi}
+              />
             </div>
           </DrawerContent>
         </Drawer>

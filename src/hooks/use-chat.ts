@@ -14,6 +14,12 @@ const useChat = (documentId?: string, editorText?: string) => {
   const { spendCredit } = useAuth();
 
   const [recentChats, setRecentChats] = useState<ChatMetadata[]>([]);
+  const [selectedText, setSelectedText] = useState<string>("");
+
+  const clearSelectedText = useCallback(
+    () => setSelectedText(""),
+    [setSelectedText]
+  );
 
   // Load recent chats for the dropdown (metadata only, no messages)
   const loadRecentChats = useCallback(async () => {
@@ -97,6 +103,7 @@ const useChat = (documentId?: string, editorText?: string) => {
     initialMessages: fromJson(chatStore.currentMessages),
     onFinishStreaming,
     content: editorText,
+    selectedText,
   });
 
   // Load the most recent chat when component mounts or documentId changes
@@ -166,7 +173,10 @@ const useChat = (documentId?: string, editorText?: string) => {
     chat: null,
     isLoading,
     error: streamError,
-    onSendMessage,
+    onSendMessage: (message: string) => {
+      onSendMessage(message);
+      clearSelectedText();
+    },
     setMessages,
     isThinking,
     messages,
@@ -175,6 +185,9 @@ const useChat = (documentId?: string, editorText?: string) => {
     handleSelectChat,
     handleDeleteChat,
     handleNewChat,
+    selectedText,
+    clearSelectedText,
+    setSelectedText,
   };
 };
 

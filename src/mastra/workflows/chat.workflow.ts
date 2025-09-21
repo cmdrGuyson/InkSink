@@ -6,10 +6,46 @@ import writerAgent from "../agents/writer.agent";
 import assistantAgent from "../agents/assistant.agent";
 import { CoreMessage } from "@mastra/core";
 
+interface ChatMessage {
+  role: string;
+  content: string;
+  type?: "refine";
+  data?: {
+    selection?: string;
+  };
+}
+
+const enrichUserMessages = (messages: ChatMessage[]) => {
+  const enriched = messages.map((m) => {
+    if (m.type === "refine" && m.data?.selection) {
+      return {
+        ...m,
+        content: `I want to refine the selected text only from the provided content based on the given instructions: 
+        
+        ### Important Rules
+        - Make sure to refine and output only the selected text.
+        - Do not include any other text or formatting.
+
+        ### Instructions to Refine
+        ${m.content}
+
+        ### Selected Text
+        ${m.data.selection}`,
+      };
+    }
+
+    return m;
+  });
+
+  return enriched;
+};
+
 export const getChatMessagesWithInstructions = (
-  messages: { role: string; content: string }[],
+  _messages: ChatMessage[],
   content?: string
 ) => {
+  const messages = enrichUserMessages(_messages);
+
   if (!messages.length || !content) {
     return messages;
   }
@@ -56,6 +92,12 @@ ${content}
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string(),
+  type: z.enum(["refine"]).optional(),
+  data: z
+    .object({
+      selection: z.string().optional(),
+    })
+    .optional(),
 });
 
 const orchestrateStep = createStep({
